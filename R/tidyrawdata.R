@@ -58,6 +58,12 @@ TidyRawData <- function(data,
         for (i in seq_along(data))
             data[[i]] <- AutoCoerceClass(data[[i]])
 
+    ## handle variables of QDate class
+    ## data.frame ensures ProcessQVariables also returns a data.frame
+    data <- flipTransformations::ProcessQVariables(data.frame(data,
+                                                              check.names = FALSE, # can't have check.names = FALSE
+                                                              stringsAsFactors = TRUE))
+
     ## Removing duplicate variables (put back in at the end)
     nms <- names(data)
     duplicates <- duplicated(nms)
@@ -67,12 +73,6 @@ TidyRawData <- function(data,
         names(data) <- nms[!duplicates]
         warning("Variables containing duplicated variable names have been removed (give the variables unique names if you do not want this to happen): ", paste(sort(unique(nms[duplicates])), collapse = ", "), ".")
     }
-
-    ## handle variables of QDate class
-    ## data.frame ensures ProcessQVariables also returns a data.frame
-    data <- flipTransformations::ProcessQVariables(data.frame(data,
-                                                              check.names = FALSE, # can't have check.names = FALSE
-                                                              stringsAsFactors = TRUE))
 
     partial <- missing == "Use partial data"
 

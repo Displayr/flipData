@@ -30,6 +30,16 @@ test_that("DS-1644: TidyRawData: provides a warning if a duplicate variable is r
             expect_equal(suppressWarnings(names(TidyRawData(df))), "x")
           })
 
+test_that("TidyRawData: removes duplicated column names from a matrix with a warning",
+          {
+            m <- matrix(1:12, 4, dimnames = list(NULL, c("A", "B", "A")))
+            expect_warning(res <- TidyRawData(m),
+                "Variables containing duplicated variable names have been removed (give the variables unique names if you do not want this to happen): A.",
+                fixed = TRUE)
+            expect_equal(names(res), c("A", "B"))
+            expect_equal(res$A, 1:4)
+          })
+
 
 
 ################################################################################
